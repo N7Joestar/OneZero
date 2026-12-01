@@ -54,3 +54,13 @@ This is an educational **logic-level** simulator, not a transistor-level or SPIC
 The 7483 model uses the **74LS83A** pinout (VCC pin 5, GND pin 12); it is not the 74LS283 pinout. The 7474 is positive-edge triggered, the 7476 model is negative-edge triggered, and the 74193 counts on a rising edge of UP or DOWN while the other clock input is held HIGH. See each IC's inspector notes for control polarity and pin details.
 
 Pin numbering and logic functions follow common 74-series DIP packages. Check the exact manufacturer's datasheet for the specific family suffix and manufacturer before using a physical chip.
+
+
+## Acknowledgements
+
+OneZero is built upon and extends the original
+[Prayogshala DLD Lab](https://github.com/Rohankumar2201/Prayogshala-DLD-LAB)
+created by [Rohan Kumar](https://github.com/Rohankumar2201).
+
+Full credit to the original author for the foundation and inspiration behind this project.
+
