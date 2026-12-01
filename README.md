@@ -20,7 +20,7 @@ A browser-based digital logic breadboard and IC simulator. The project is split 
 The app uses native JavaScript ES modules. Serve the folder over HTTP rather than opening `index.html` with `file://`:
 
 ```bash
-cd Prayogshala
+cd OneZero
 python -m http.server 8000
 ```
 
