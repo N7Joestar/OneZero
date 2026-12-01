@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="OneZero — an interactive digital logic design and simulation laboratory.">
+  <title>OneZero · Digital Logic Lab</title>
+  <link rel="stylesheet" href="styles/main.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">
+    <img src="assets/onezero-logo.png" alt="OneZero Logo">
+  </div>
+      <div><h1>OneZero</h1><p>Digital Logic Lab <span class="version-tag">v2.0</span></p></div>
+    </div>
+    <div class="toolbar-group history-tools">
+      <button id="undo" class="tool-button" title="Undo (Ctrl+Z)">↶ <span>Undo</span></button>
+      <button id="redo" class="tool-button" title="Redo (Ctrl+Y)">↷ <span>Redo</span></button>
+      <span class="toolbar-divider"></span>
+      <button id="move-left" class="tool-button" title="Move selected IC left">←</button>
+      <button id="move-right" class="tool-button" title="Move selected IC right">→</button>
+      <button id="delete" class="tool-button danger-text" title="Delete selected component (Delete)">⌫ <span>Delete</span></button>
+    </div>
+    <div class="toolbar-group project-tools">
+      <button id="save-project" class="tool-button">Save</button>
+      <button id="export-project" class="tool-button">Export</button>
+      <button id="import-project" class="tool-button">Import</button>
+      <input id="import-file" type="file" accept="application/json,.json" hidden>
+      <span class="toolbar-divider"></span>
+      <button id="reset" class="tool-button">Reset</button>
+      <button id="theme-toggle" class="theme-button" title="Toggle theme">◐</button>
+    </div>
+  </header>
+
+  <main id="workspace">
+    <aside class="panel library-panel">
+      <div class="panel-heading">
+        <div><span class="eyebrow">COMPONENTS</span><h2>IC library</h2></div>
+        <span id="library-count" class="count-pill">0</span>
+      </div>
+      <label class="search-box"><span>⌕</span><input id="search-ic" type="search" placeholder="Search IC number or function" autocomplete="off"></label>
+      <div id="component-library" class="component-library"></div>
+      <div class="library-hint"><strong>Placement</strong><span>Select a chip, then click an empty position across the breadboard gap.</span></div>
+    </aside>
+
+    <section class="panel workbench-panel">
+      <div class="workbench-heading">
+        <div><span class="eyebrow">SIMULATION WORKSPACE</span><h2>Breadboard</h2></div>
+        <div class="board-tools">
+          <button id="zoom-out" class="icon-button" title="Zoom out">−</button>
+          <button id="zoom-in" class="icon-button" title="Zoom in">+</button>
+          <button id="zoom-fit" class="compact-button">Fit board</button>
+          <label class="toggle-label"><input id="show-pin-labels" type="checkbox" checked> Pin labels</label>
+        </div>
+      </div>
+      <div class="board-status-row">
+        <span id="probe-value" class="probe-value"><span class="status-dot"></span> Select a terminal to probe its logic level</span>
+        <span id="flash" role="status" aria-live="polite"></span>
+      </div>
+      <div id="board-scroll" class="board-scroll">
+        <svg id="breadboard" viewBox="0 0 1000 770" role="img" aria-label="Interactive breadboard with power rails, IC holes, switches and LED outputs"></svg>
+      </div>
+      <div class="board-legend">
+        <span><i class="legend-dot red"></i> +5V rail</span>
+        <span><i class="legend-dot dark"></i> GND rail</span>
+        <span><i class="legend-dot blue"></i> Logic input</span>
+        <span><i class="legend-dot neutral"></i> Output LED</span>
+        <span class="board-hint">Wire: click one terminal, then another · Esc cancels</span>
+      </div>
+    </section>
+
+    <aside class="panel inspector-panel">
+      <div id="inspector"></div>
+      <section class="instrument-card">
+        <div class="instrument-heading"><div><span class="eyebrow">INSTRUMENT</span><h3>Clock generator</h3></div><span id="clock-indicator" class="clock-indicator">LOW</span></div>
+        <div class="clock-readout"><strong id="clock-frequency-label">1.0 Hz</strong><span>50% duty cycle</span></div>
+        <input id="clock-frequency" type="range" min="0.5" max="20" step="0.5" value="1" aria-label="Clock frequency">
+        <div class="range-labels"><span>0.5 Hz</span><span>20 Hz</span></div>
+        <div class="clock-actions"><button id="clock-toggle" class="button-primary">Start clock</button><button id="clock-step" class="button-secondary">Pulse</button></div>
+        <p class="instrument-note">Connect the CLK terminal on the board to a clock input. The trainer supply must be ON.</p>
+      </section>
+      <section class="instrument-card seven-segment-card">
+        <div class="instrument-heading"><div><span class="eyebrow">OUTPUT INSTRUMENT</span><h3>Seven-segment monitor</h3></div><span class="control-key">ACTIVE LOW</span></div>
+        <div id="seven-segment-monitor" class="seven-segment-monitor"><span class="muted">Connect L0–L6 to a–g.</span></div>
+        <p class="instrument-note">Connect decoder outputs to L0–L6. L0=a, L1=b, L2=c, L3=d, L4=e, L5=f, L6=g. LOW illuminates a segment.</p>
+      </section>
+      <section class="instrument-card quick-instruments">
+        <div class="instrument-heading"><div><span class="eyebrow">CONTROLS</span><h3>Lab instruments</h3></div></div>
+        <div class="quick-control-row"><span>Momentary pulse terminals</span><span class="control-key">P1 · P2</span></div>
+        <div class="quick-control-row"><span>Logic inputs</span><span class="control-key">12 switches</span></div>
+        <div class="quick-control-row"><span>Logic outputs</span><span class="control-key">12 LEDs</span></div>
+      </section>
+    </aside>
+
+    <section class="panel bottom-panel">
+      <div class="dock-header">
+        <div class="dock-tabs" role="tablist" aria-label="Lab panels">
+          <button class="dock-tab is-active" data-tab="truth" role="tab" aria-selected="true">Truth table log</button>
+          <button class="dock-tab" data-tab="analyzer" role="tab" aria-selected="false">Logic analyser</button>
+          <button class="dock-tab" data-tab="logic" role="tab" aria-selected="false">Boolean tools</button>
+          <button class="dock-tab" data-tab="experiments" role="tab" aria-selected="false">Experiments</button>
+          <button class="dock-tab" data-tab="messages" role="tab" aria-selected="false">Diagnostics</button>
+        </div>
+        <div id="dock-actions" class="dock-actions"><button id="log-row" class="compact-button">＋ Log row</button><button id="clear-log" class="compact-button">Clear</button></div>
+      </div>
+      <div id="panel-truth" class="dock-content" role="tabpanel"><div id="truth-log"></div></div>
+      <div id="panel-analyzer" class="dock-content" role="tabpanel" hidden><div class="analyzer-heading"><div><h3>Signal history</h3><p>Changes are captured as switches and clock signals change.</p></div><button id="clear-analyzer" class="compact-button">Clear capture</button></div><div class="analyzer-scroll"><svg id="logic-analyzer" viewBox="0 0 480 100" role="img" aria-label="Logic analyser waveform plot"></svg></div></div>
+      <div id="panel-logic" class="dock-content" role="tabpanel" hidden><div class="logic-workbench"><div class="logic-input"><span class="eyebrow">BOOLEAN EXPRESSION</span><h3>Truth table &amp; Karnaugh map</h3><form id="logic-form"><input id="logic-expression" type="text" value="A.B + A&apos;C" spellcheck="false" aria-label="Boolean expression"><button type="submit" class="button-primary">Analyse expression</button></form><p class="instrument-note">Variables A–D · AND: . or * · OR: + · XOR: ^ · NOT: &apos; or ! · Parentheses supported.</p></div><div id="logic-results" class="logic-output-panel"><div class="empty-state"><strong>Boolean logic workbench</strong><span>Generate a truth table, minimized SOP and Karnaugh map for up to four variables.</span></div></div></div></div>
+      <div id="panel-experiments" class="dock-content" role="tabpanel" hidden><div class="experiment-heading"><div><h3>Guided lab experiments</h3><p>Load a ready-wired circuit and test its inputs on the board.</p></div><span class="eyebrow">9 TEMPLATES</span></div><div id="experiment-list" class="experiment-grid"></div></div>
+      <div id="panel-messages" class="dock-content" role="tabpanel" hidden><div class="diagnostics-heading"><div><h3>Simulation diagnostics</h3><p>Power, floating-input, contention and structural checks.</p></div></div><ul id="status-list" class="status-list"></ul></div>
+    </section>
+  </main>
+
+  <footer class="app-footer"><span>OneZero · Digital Logic Lab</span><span>Offline-first · No account or external service required</span></footer>
+
+  <div class="footer-credit">
+    Built upon the original
+    <a href="https://github.com/Rohankumar2201/Prayogshala-DLD-LAB"
+       target="_blank"
+       rel="noopener noreferrer">
+        Prayogshala DLD Lab
+    </a>
+    by <a href="https://github.com/Rohankumar2201"
+         target="_blank"
+         rel="noopener noreferrer">
+        Rohan Kumar
+    </a>.
+ </div>
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
