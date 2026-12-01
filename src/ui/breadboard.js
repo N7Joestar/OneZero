@@ -42,7 +42,7 @@ export function createBoard(svg) {
   base += '<rect x="10" y="565" width="125" height="185" rx="8" fill="var(--panel-strong)" stroke="var(--border)"/>';
   base += '<rect x="145" y="565" width="850" height="185" rx="8" fill="var(--panel-strong)" stroke="var(--border)"/>';
   base += '<g fill="var(--muted)" font-size="10" font-weight="700" letter-spacing=".7"><text x="12" y="14">POWER SUPPLY</text><text x="147" y="14">LOGIC OUTPUTS</text><text x="12" y="559">PULSE / CLOCK</text><text x="147" y="559">LOGIC INPUTS</text></g>';
-  base += '<g fill="var(--muted)" font-size="10"><text x="28" y="38">+5V</text><text x="88" y="38">GND</text><text x="88" y="93">CLK</text><text x="32" y="676">P1</text><text x="92" y="676">P2</text></g>';
+  base += '<g fill="var(--muted)" font-size="10"><text x="28" y="38">+5V</text><text x="88" y="38">GND</text><text x="110" y="109">CLK</text><text x="32" y="676">P1</text><text x="92" y="676">P2</text></g>';
 
   for (let index = 0; index < 12; index++) {
     const x = 190 + index * 68;
